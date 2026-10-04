@@ -12,6 +12,33 @@ npm run dev        # http://localhost:5173
 npm run typecheck  # tsc --noEmit
 ```
 
+## End-to-end tests
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e                  # desktop + mobile (Pixel 7) projects
+npm run test:e2e:report           # open the HTML report / traces
+```
+
+The suite in [`e2e/`](e2e/) plays through the happy paths — loading, the intro
+fly-in, view toggles, shaking, sound, dragging/zooming, resizing and a
+compressed minute of play — and fails on any page error or `console.error`.
+
+- **Time is virtual.** Each test installs Playwright's clock paused, so
+  `setTimeout`, `requestAnimationFrame` and `performance.now` only move when the
+  test advances them: `play()` steps frame by frame, `skip()` jumps past waits
+  like the intro delay, and `simulate()` renders one frame per 50 ms (the loop's
+  `dt` cap) for long stretches.
+- **Low resolution.** WebGL runs on SwiftShader, so projects use a 0.25 device
+  pixel ratio (~6× cheaper frames); one test renders at native resolution and
+  checks the picture isn't blank.
+- **Test hook.** `vite build --mode e2e` compiles in `window.__snowGlobe`
+  ([`src/testHook.ts`](src/testHook.ts)), a read-only view of camera, snow, and
+  audio state. Production builds tree-shake it out.
+- **Known bugs** can be recorded as tests marked `test.fail()` with the
+  reason; they start failing once the bug is fixed, as a prompt to remove the
+  marker.
+
 ## Build for sharing
 
 ```bash
@@ -68,6 +95,7 @@ src/
     signTexture.ts     canvas-rendered festive shop signs
   audio/
     AudioManager.ts    Web Audio music-box loop + sleigh-bell SFX
+  testHook.ts          window.__snowGlobe for E2E (e2e build mode only)
   util/
     device.ts          mobile detection + adaptive quality profile
     tween.ts           tiny easing/tween helper

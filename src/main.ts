@@ -8,6 +8,7 @@ import { createPostFX } from "./scene/postfx";
 import { createSnow } from "./scene/Snow";
 import { createScene } from "./scene/sceneSetup";
 import { createSky } from "./scene/sky";
+import { installTestHook } from "./testHook";
 import { quality } from "./util/device";
 
 const canvas = document.getElementById("scene") as HTMLCanvasElement;
@@ -53,8 +54,9 @@ viewBtn.addEventListener("click", () => {
 });
 soundBtn.addEventListener("click", () => {
   const muted = audio.toggleMute();
+  // Icon shows the current state; label, like the view button, the action.
   soundIcon.textContent = muted ? "🔇" : "🔊";
-  soundLabel.textContent = muted ? "Sound off" : "Sound on";
+  soundLabel.textContent = muted ? "Sound on" : "Sound off";
   soundBtn.setAttribute("aria-pressed", String(!muted));
 });
 
@@ -99,9 +101,23 @@ function animate(): void {
   postfx.render();
 
   // Reveal once a couple of frames have rendered (textures/glass warmed up).
-  if (!revealed && ++frames > 3) {
+  frames++;
+  if (!revealed && frames > 3) {
     revealed = true;
     revealUI();
   }
 }
 animate();
+
+if (import.meta.env.MODE === "e2e") {
+  installTestHook({
+    renderer,
+    camera,
+    controls,
+    cameraModes,
+    snow,
+    audio,
+    render: postfx.render,
+    frames: () => frames,
+  });
+}

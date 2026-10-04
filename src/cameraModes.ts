@@ -49,6 +49,10 @@ export function createCameraModes(
 ): CameraModes {
   let current: ViewName = "aerial";
   let cancel: (() => void) | null = null;
+  // Whether to idle-spin once the camera arrives. Captured only when no move
+  // is in flight: mid-move autoRotate is off, and an interrupted move never
+  // reaches onComplete to restore it.
+  let resumeAutoRotate = controls.autoRotate;
 
   const azimuth = (): number =>
     Math.atan2(
@@ -81,12 +85,15 @@ export function createCameraModes(
   }
 
   function goTo(name: ViewName, onComplete?: () => void): void {
-    cancel?.();
+    if (cancel) {
+      cancel();
+    } else {
+      resumeAutoRotate = controls.autoRotate;
+    }
     current = name;
     const fromPos = camera.position.clone();
     const fromTarget = controls.target.clone();
     const dest = destinationFor(name);
-    const wasAuto = controls.autoRotate;
     controls.autoRotate = false;
 
     cancel = tween({
@@ -101,7 +108,7 @@ export function createCameraModes(
         controls.update();
       },
       onComplete: () => {
-        controls.autoRotate = wasAuto;
+        controls.autoRotate = resumeAutoRotate;
         cancel = null;
         onComplete?.();
       },

@@ -8,6 +8,8 @@ export interface Snow {
   points: THREE.Points;
   update: (dt: number) => void;
   shake: () => void;
+  /** Current shake turbulence, 1 just after a shake and decaying to 0. */
+  readonly swirl: number;
 }
 
 // Largest horizontal radius available at height y so flakes stay inside glass.
@@ -138,5 +140,12 @@ export function createSnow(scene: THREE.Scene): Snow {
     (geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   }
 
-  return { points, update, shake };
+  return {
+    points,
+    update,
+    shake,
+    get swirl(): number {
+      return swirl;
+    },
+  };
 }

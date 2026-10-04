@@ -19,6 +19,8 @@ export interface AudioManager {
   readonly muted: boolean;
   playBells: () => void;
   resume: () => void;
+  /** State of the lazily created AudioContext, or null before first use. */
+  readonly contextState: AudioContextState | null;
 }
 
 export function createAudio(): AudioManager {
@@ -251,5 +253,8 @@ export function createAudio(): AudioManager {
     },
     playBells,
     resume,
+    get contextState(): AudioContextState | null {
+      return ctx?.state ?? null;
+    },
   };
 }
