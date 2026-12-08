@@ -10,6 +10,7 @@ import { createScene } from "./scene/sceneSetup";
 import { createSky } from "./scene/sky";
 import { installTestHook } from "./testHook";
 import { quality } from "./util/device";
+import { createShakeDetector } from "./util/shakeDetector";
 
 const canvas = document.getElementById("scene") as HTMLCanvasElement;
 const { renderer, scene, camera, controls } = createScene(canvas);
@@ -45,10 +46,13 @@ const soundLabel = soundBtn.querySelector<HTMLElement>(
   ".btn__label",
 ) as HTMLElement;
 
-shakeBtn.addEventListener("click", () => {
+function shakeGlobe(): void {
   snow.shake();
   audio.playBells();
-});
+}
+shakeBtn.addEventListener("click", shakeGlobe);
+// Physically shaking the phone does the same thing.
+createShakeDetector(shakeGlobe);
 viewBtn.addEventListener("click", () => {
   viewLabel.textContent = cameraModes.toggle();
 });
